@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  /* Base */
+  --background: #f9f9f9;
+  --surface: #ffffff;
+  --foreground: #171717;
+
+  /* Marca */
+  --primary: #2ea7a2;
+  --primary-light: #35c4bd;
+  --brand-mid-1: #48b8b7;
+  --brand-mid-2: #49b8bd;
+  --secondary: #779ee5;
+  --secondary-light: #94b6f2;
+  --danger: #d44358;
+  --danger-light: #f06a7b;
+
+  /* Estados (Éxito / Activo) */
+  --success-bg: #ecfdf5;
+  --success: #10b981;
+  --success-text: #047857;
+
+  /* Gradientes clave */
+  --gradient-primary: linear-gradient(135deg, #2ea7a2, #35c4bd);
+  --gradient-brand: linear-gradient(135deg, #2ea7a2, #48b8b7, #779ee5);
+  --gradient-checker: linear-gradient(135deg, #2ea7a2, #49b8bd, #779ee5);
+  --gradient-secondary: linear-gradient(135deg, #779ee5, #94b6f2);
+  --gradient-danger: linear-gradient(135deg, #d44358, #f06a7b);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-light);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
