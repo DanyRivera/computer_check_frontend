@@ -3,20 +3,27 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
-
+import { useNavigate, Navigate } from "react-router-dom";
 
 import { login } from "../api/auth.api";
+import { useUser } from "../hooks/useUser";
 
 const LoginPage = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  const navigate = useNavigate();
+
+  const token = localStorage.getItem("token");
+  const { data: user, isLoading } = useUser();
+
   const { mutate, isPending } = useMutation({
     mutationFn: login,
     onSuccess: (res) => {
       localStorage.setItem('token', res.data.jwt);
       toast.success(res.message)
+      navigate("/computers", { replace: true });
     },
     onError: (error) => {
       if (isAxiosError(error)) {
@@ -26,6 +33,9 @@ const LoginPage = () => {
       }
     }
   })
+
+  if (token && isLoading) return <p>Cargando...</p>;
+  if (user?.data) return <Navigate to="/computers" replace />;
 
   const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
