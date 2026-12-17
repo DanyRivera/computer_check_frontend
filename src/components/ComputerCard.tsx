@@ -6,10 +6,11 @@ type ComputerCardProps = {
   computer: Computer,
   isAdmin: boolean,
   onEdit: () => void,
-  onDelete: () => void
+  onDelete: () => void,
+  onClick: () => void
 };
 
-const ComputerCard = ({ computer, isAdmin, onEdit, onDelete }: ComputerCardProps) => {
+const ComputerCard = ({ computer, isAdmin, onEdit, onDelete, onClick }: ComputerCardProps) => {
   const isDisabled = computer.status === "disabled";
   const isInUse = computer.status === "in_use";
 
@@ -32,6 +33,9 @@ const ComputerCard = ({ computer, isAdmin, onEdit, onDelete }: ComputerCardProps
       tabIndex={isDisabled ? -1 : 0}
       aria-disabled={isDisabled}
       style={backgroundStyle}
+      onClick={() => {
+        if (!isDisabled) onClick();
+      }}
       className={`group relative flex flex-col justify-between min-h-48 rounded-3xl p-5 overflow-hidden select-none transition-all duration-200 ${cardShadowClass} ${isDisabled
         ? "text-neutral-500 cursor-not-allowed"
         : "text-white cursor-pointer hover:-translate-y-1 active:scale-[0.98]"
@@ -94,9 +98,6 @@ const ComputerCard = ({ computer, isAdmin, onEdit, onDelete }: ComputerCardProps
       <div className="relative z-10 text-center">
         {isInUse ? (
           <>
-            <p className="text-xl font-bold tracking-tight tabular-nums leading-none">
-              00:00:00
-            </p>
             <p className="mt-1 text-xs font-semibold tracking-wide text-white/90">
               En Uso
             </p>

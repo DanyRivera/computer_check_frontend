@@ -6,8 +6,10 @@ import { isAxiosError } from "axios";
 
 import ComputerModal from "../components/modals/ComputerModal";
 import ConfirmModal from "../components/modals/ConfirmModal";
+import CloseTicketModal from "../components/modals/CloseTicketModal";
 import ComputerCard from "../components/ComputerCard";
 import { getComputers, deleteComputer } from "../api/computers.api";
+import { openTicket } from "../api/tickets.api";
 import { useUser } from "../hooks/useUser";
 import type { Computer } from "../types/computers";
 
@@ -15,6 +17,8 @@ const ComputersPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingComputer, setEditingComputer] = useState<Computer | null>(null)
   const [deletingComputer, setDeletingComputer] = useState<Computer | null>(null)
+  const [openingComputer, setOpeningComputer] = useState<Computer | null>(null)
+  const [closingComputer, setClosingComputer] = useState<Computer | null>(null)
 
   const { data: userResponse } = useUser();
   const isAdmin = userResponse?.data.is_admin ?? false;
@@ -24,23 +28,7 @@ const ComputersPage = () => {
     queryKey: ["computers"],
     queryFn: getComputers,
   });
-
   const computers = data?.data ?? [];
-
-  const handleOpenCreate = () => {
-    setEditingComputer(null);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEdit = (computer: Computer) => {
-    setEditingComputer(computer);
-    setIsModalOpen(true);
-  }
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setEditingComputer(null);
-  };
 
   const { mutate: mutateDelete, isPending: isDeleting } = useMutation({
     mutationFn: deleteComputer,
@@ -57,6 +45,49 @@ const ComputersPage = () => {
       }
     },
   });
+
+  const { mutate: mutateOpen, isPending: isOpening } = useMutation({
+    mutationFn: openTicket,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ["computers"] });
+      setOpeningComputer(null);
+    },
+    onError: (error) => {
+      if (isAxiosError(error)) {
+        toast.error(error.response?.data?.message ?? "Error al abrir el ticket");
+      } else {
+        toast.error("Error al abrir el ticket");
+      }
+    },
+  })
+
+  const handleOpenCreate = () => {
+    setEditingComputer(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (computer: Computer) => {
+    setEditingComputer(computer);
+    setIsModalOpen(true);
+  }
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingComputer(null);
+  };
+
+  const handleClickComputer = (computer: Computer) => {
+    if (computer.status === "free") {
+      setOpeningComputer(computer);
+      return;
+    }
+
+    if (computer.status === "in_use") {
+      setClosingComputer(computer);
+      return;
+    }
+  };
 
   return (
     <section className="space-y-6">
@@ -105,6 +136,7 @@ const ComputersPage = () => {
               key={computer.id}
               onEdit={() => handleOpenEdit(computer)}
               onDelete={() => setDeletingComputer(computer)}
+              onClick={() => handleClickComputer(computer)}
               computer={computer}
               isAdmin={isAdmin}
             />
@@ -123,6 +155,26 @@ const ComputersPage = () => {
           isPending={isDeleting}
           onConfirm={() => mutateDelete(deletingComputer.id)}
           onClose={() => setDeletingComputer(null)}
+        />
+      )}
+
+      {openingComputer && (
+        <ConfirmModal
+          title={`¿Iniciar sesión en PC #${openingComputer.number}?`}
+          description="Se comenzará a contar el tiempo de uso de esta computadora."
+          confirmText="Iniciar sesión"
+          pendingText="Iniciando..."
+          variant="primary"
+          isPending={isOpening}
+          onConfirm={() => mutateOpen(openingComputer.id)}
+          onClose={() => setOpeningComputer(null)}
+        />
+      )}
+
+      {closingComputer && (
+        <CloseTicketModal 
+          computer={closingComputer}
+          onClose={() => setClosingComputer(null)}
         />
       )}
     </section>

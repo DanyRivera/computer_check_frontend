@@ -4,8 +4,8 @@ export type LoginCredentials = {
 };
 
 export type User = {
-    id: number,
-    name: string,
-    email: string,
-    is_admin: boolean
+    id: number;
+    name: string;
+    email: string;
+    is_admin: boolean;
 }
