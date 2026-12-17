@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Calendar, Monitor, Receipt, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
+import { isAxiosError } from "axios";
 
-import { getTickets } from "../api/tickets.api";
+import { getTickets, deleteTicket } from "../api/tickets.api";
 import { getComputers } from "../api/computers.api";
 import TicketCard from "../components/TicketCard";
 import { useUser } from "../hooks/useUser";
+import ConfirmModal from "../components/modals/ConfirmModal";
+import UpdateTicketModal from "../components/modals/UpdateTicketModal";
 
-import type { TicketFilters } from "../types/tickets";
+import type { Ticket, TicketFilters } from "../types/tickets";
 
 const HistoryPage = () => {
 
@@ -17,11 +20,15 @@ const HistoryPage = () => {
   const [status, setStatus] = useState('');
   const [computerNumber, setComputerNumber] = useState('');
   const [appliedFilters, setAppliedFilters] = useState<TicketFilters>({});
+  const [deletingTicket, setDeletingTicket] = useState<Ticket | null>(null)
+  const [updatetingTicket, setUpdatetingTicket] = useState<Ticket | null>(null)
+
+  const queryClient = useQueryClient();
 
   const { data: userResponse } = useUser();
   const isAdmin = userResponse?.data.is_admin ?? false;
 
-  const { data, isLoading } = useQuery({
+  const { data: ticketsData, isLoading } = useQuery({
     queryKey: ["tickets", appliedFilters],
     queryFn: () => getTickets(appliedFilters),
   });
@@ -31,7 +38,24 @@ const HistoryPage = () => {
     queryFn: getComputers,
   });
 
-  const tickets = data?.data ?? [];
+  const { mutate: mutateDeleteTicket, isPending: isDeleting } = useMutation({
+    mutationFn: deleteTicket,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["computers"] });
+      setDeletingTicket(null);
+    },
+    onError: (error) => {
+      if (isAxiosError(error)) {
+        toast.error(error.response?.data?.message ?? "Error al eliminar el ticket");
+      } else {
+        toast.error("Error al eliminar el ticket");
+      }
+    },
+  })
+
+  const tickets = ticketsData?.data ?? [];
   const computers = computersData?.data ?? [];
 
   const handleFilter = () => {
@@ -207,9 +231,32 @@ const HistoryPage = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {tickets.map((ticket) => (
-            <TicketCard key={ticket.id} ticket={ticket} isAdmin={isAdmin} />
+            <TicketCard
+              key={ticket.id}
+              ticket={ticket}
+              isAdmin={isAdmin}
+              onDelete={() => setDeletingTicket(ticket)}
+              onUpdate={() => setUpdatetingTicket(ticket)}
+            />
           ))}
         </div>
+      )}
+
+      {deletingTicket && (
+        <ConfirmModal
+          title={`¿Eliminar Ticket #${deletingTicket.id}?`}
+          description="Esta acción no se puede deshacer."
+          isPending={isDeleting}
+          onConfirm={() => mutateDeleteTicket(deletingTicket.id)}
+          onClose={() => setDeletingTicket(null)}
+        />
+      )}
+
+      {updatetingTicket && (
+        <UpdateTicketModal
+          ticket={updatetingTicket}
+          onClose={() => setUpdatetingTicket(null)}
+        />
       )}
     </section>
   );

@@ -4,6 +4,8 @@ import type { Ticket } from "../types/tickets";
 type TicketCardProps = {
   ticket: Ticket;
   isAdmin: boolean;
+  onDelete: () => void;
+  onUpdate: () => void;
 };
 
 const formatDate = (iso: string) =>
@@ -20,7 +22,7 @@ const formatTime = (iso: string) =>
     hour12: true,
   }).format(new Date(iso));
 
-const TicketCard = ({ ticket, isAdmin }: TicketCardProps) => {
+const TicketCard = ({ ticket, isAdmin, onDelete, onUpdate }: TicketCardProps) => {
   const isOpen = ticket.ended_at === null;
   const internetCost = ticket.internet_cost !== null ? Number(ticket.internet_cost) : null;
   const extraCost = Number(ticket.extra_cost ?? 0);
@@ -61,6 +63,7 @@ const TicketCard = ({ ticket, isAdmin }: TicketCardProps) => {
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
+            onClick={onUpdate}
             aria-label={`Editar ticket #${ticket.id}`}
             className="flex h-7 w-7 items-center justify-center rounded-lg bg-black/5 text-foreground/45 hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
           >
@@ -70,6 +73,7 @@ const TicketCard = ({ ticket, isAdmin }: TicketCardProps) => {
           {isAdmin && (
             <button
               type="button"
+              onClick={onDelete}
               aria-label={`Eliminar ticket #${ticket.id}`}
               className="flex h-7 w-7 items-center justify-center rounded-lg bg-black/5 text-foreground/45 hover:bg-danger/10 hover:text-danger transition-colors cursor-pointer"
             >

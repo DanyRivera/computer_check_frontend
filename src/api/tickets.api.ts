@@ -31,3 +31,8 @@ export const getTickets = async (filters?: TicketFilters) => {
     })
     return data;
 }
+
+export const deleteTicket = async (ticketId: number) => {
+    const { data } = await api.delete<ApiResponse>(`/tickets/${ticketId}`)
+    return data;
+}
