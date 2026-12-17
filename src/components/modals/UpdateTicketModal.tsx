@@ -1,7 +1,11 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Calendar, Clock, DollarSign, Info, Pencil, X } from "lucide-react";
+import { toast } from "sonner";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 
-import type { Ticket } from "../../types/tickets";
+import { updateTicket } from "../../api/tickets.api";
+import type { Ticket, UpdatedPropsTicket } from "../../types/tickets";
 
 type UpdateTicketModalProps = {
     ticket: Ticket;
@@ -29,6 +33,7 @@ const combineDateAndTime = (baseIso: string, time: string) => {
     return d.toISOString();
 };
 
+
 const UpdateTicketModal = ({ ticket, onClose }: UpdateTicketModalProps) => {
 
     const initialStarted = toTimeInput(ticket.started_at);
@@ -39,6 +44,53 @@ const UpdateTicketModal = ({ ticket, onClose }: UpdateTicketModalProps) => {
     const [extraCost, setExtraCost] = useState(ticket.extra_cost);
 
     const isOpen = ticket.ended_at === null;
+    const queryClient = useQueryClient();
+
+    const { mutate, isPending } = useMutation({
+        mutationFn: updateTicket,
+        onSuccess: (res) => {
+            toast.success(res.message);
+            queryClient.invalidateQueries({ queryKey: ["tickets"] });
+            queryClient.invalidateQueries({ queryKey: ["computers"] });
+            onClose();
+        },
+        onError: (error) => {
+            if (isAxiosError(error)) {
+                toast.error(error.response?.data?.message ?? "Error al editar el ticket");
+            } else {
+                toast.error("Error al editar el ticket");
+            }
+        },
+    })
+
+    const handleUpdate = (e: React.SubmitEvent) => {
+        e.preventDefault();
+
+        const payload: UpdatedPropsTicket = { ticketId: ticket.id };
+
+        if (startedAt !== initialStarted) {
+            payload.started_at = combineDateAndTime(ticket.started_at, startedAt);
+        }
+
+        if (!isOpen && endedAt !== initialEnded) {
+            payload.ended_at = combineDateAndTime(ticket.ended_at!, endedAt);
+        }
+
+        if (Number(extraCost) !== Number(ticket.extra_cost)) {
+            if (Number(extraCost) < 0) {
+                toast.error("El costo extra no puede ser negativo");
+                return;
+            }
+            payload.extra_cost = Number(extraCost);
+        }
+
+        if (!payload.started_at && !payload.ended_at && payload.extra_cost === undefined) {
+            onClose();
+            return;
+        }
+
+        mutate(payload);
+    }
 
     return (
         <div
@@ -80,7 +132,7 @@ const UpdateTicketModal = ({ ticket, onClose }: UpdateTicketModalProps) => {
                     </button>
                 </div>
 
-                <form className="p-6 space-y-5">
+                <form onSubmit={handleUpdate} className="p-6 space-y-5">
                     <div className="flex items-center justify-between rounded-xl bg-background border border-black/5 px-4 py-2.5">
                         <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground/60">
                             <Calendar className="h-3.5 w-3.5 text-primary" />
@@ -177,12 +229,13 @@ const UpdateTicketModal = ({ ticket, onClose }: UpdateTicketModalProps) => {
                         </button>
                         <button
                             type="submit"
-                            className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer transition-all hover:opacity-95 active:scale-[0.98] shadow-[0_10px_24px_-6px_rgba(46,167,162,0.42)]"
+                            disabled={isPending}
+                            className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white cursor-pointer transition-all hover:opacity-95 active:scale-[0.98] shadow-[0_10px_24px_-6px_rgba(46,167,162,0.42)] disabled:opacity-60 disabled:cursor-not-allowed"
                             style={{
                                 background: "linear-gradient(135deg, #2ea7a2, #35c4bd)",
                             }}
                         >
-                            Guardar cambios
+                            {isPending ? "Guardando..." : "Guardar cambios"}
                         </button>
                     </div>
                 </form>
