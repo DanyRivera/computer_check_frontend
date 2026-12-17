@@ -50,10 +50,8 @@ const Layout = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex">
-      {/* Rail lateral izquierdo (Escritorio) — inspirado en tu referencia */}
       <aside className="hidden md:flex fixed left-0 top-0 bottom-0 z-30 w-20 items-center pointer-events-none">
         <div className="relative pointer-events-auto flex flex-col items-center py-6 px-3 w-18">
-          {/* Fondo curvo orgánico pegado al borde izquierdo */}
           <svg
             aria-hidden="true"
             viewBox="0 0 72 420"
@@ -73,7 +71,6 @@ const Layout = () => {
             />
           </svg>
 
-          {/* Íconos de navegación */}
           <nav
             aria-label="Menú principal"
             className="relative z-10 flex flex-col items-center gap-3 py-10"
@@ -91,17 +88,14 @@ const Layout = () => {
                 }
               >
                 <Icon className="h-5 w-5" />
-                {/* Tooltip al pasar el cursor */}
                 <span className="pointer-events-none absolute left-14 whitespace-nowrap rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100">
                   {label}
                 </span>
               </NavLink>
             ))}
 
-            {/* Separador sutil */}
             <div className="my-1 h-px w-7 bg-white/25" />
 
-            {/* Botón cerrar sesión */}
             <button
               type="button"
               onClick={handleLogout}
@@ -117,12 +111,9 @@ const Layout = () => {
         </div>
       </aside>
 
-      {/* Contenedor principal */}
       <div className="flex-1 flex flex-col min-w-0 md:pl-20 pb-20 md:pb-0">
-        {/* Header superior con marca (solo desktop) + info del usuario */}
         <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border-b border-black/5">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            {/* Marca (oculta en móvil) */}
             <div className="hidden md:flex items-center gap-2.5">
               <div
                 className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-[0_6px_16px_rgba(46,167,162,0.28)]"
@@ -142,7 +133,6 @@ const Layout = () => {
               </div>
             </div>
 
-            {/* Info del usuario sin card (a la izquierda en móvil, a la derecha en desktop) */}
             <div className="flex items-center justify-between md:justify-end w-full md:w-auto gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
@@ -174,7 +164,6 @@ const Layout = () => {
                 </div>
               </div>
 
-              {/* Botón cerrar sesión al extremo derecho en móvil */}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -187,13 +176,11 @@ const Layout = () => {
           </div>
         </header>
 
-        {/* Contenido de la página hija */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <Outlet />
         </main>
       </div>
 
-      {/* Barra de navegación inferior (Móvil) */}
       <nav
         aria-label="Menú móvil"
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface/90 backdrop-blur-md border-t border-black/5 shadow-[0_-4px_24px_rgba(30,55,70,0.08)]"

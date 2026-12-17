@@ -9,6 +9,7 @@ export type Ticket = {
     computer_id: number;
     created_at: string;
     updated_at: string;
+    computer_number?: number;
 }
 
 export type ClosedTicketResponse = Ticket & {
@@ -21,4 +22,11 @@ export type UpdatedPropsTicket = {
     started_at?: string,
     ended_at?: string,
     extra_cost?: number;
+}
+
+export type TicketFilters = {
+    from?: string;
+    to?: string;
+    status?: "open" | "closed";
+    computer_id?: number;
 }

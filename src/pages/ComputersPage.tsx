@@ -22,6 +22,7 @@ const ComputersPage = () => {
 
   const { data: userResponse } = useUser();
   const isAdmin = userResponse?.data.is_admin ?? false;
+  
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
