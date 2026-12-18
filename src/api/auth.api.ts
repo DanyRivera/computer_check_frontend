@@ -11,3 +11,19 @@ export const getUser = async () => {
     const { data } = await api.get<ApiResponse<User>>('/auth/profile');
     return data
 }
+
+export const updateUser = async ({name, email} : {name:string; email: string;}) => {
+    const { data } = await api.patch<ApiResponse>('/auth/profile', {
+        name,
+        email
+    });
+    return data
+}
+
+export const updateUserPassword = async ({currentPassword, newPassword} : {currentPassword: string; newPassword:string}) => {
+    const { data } = await api.patch<ApiResponse>('/auth/update-password', {
+        currentPassword,
+        newPassword
+    });
+    return data
+}
